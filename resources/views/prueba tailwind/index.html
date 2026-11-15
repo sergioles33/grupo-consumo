@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tailwind</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="max-w-xl mx-auto
+border border-black min-h-dvh
+bg-gradient-to-b from-black via-sky-900 to bg-gray-800">
+    <header class="text-white flex flex-col justify-center">
+      
+       <img src="./assets/fotocara.jpg" alt="yo mismo"
+       class="h-120 object-cover mask-radial-at-center
+       mask-radial-from-50% mask-radial-to-85%">
+        <header class="flex flex-col justify-center
+         items-center mb-8 -mt-4">
+           <span class="text-sky-400 text-xl bg-black/65
+           font-monospace px-3 py-1 border rounded-full
+           cursor-cell z-10">
+                @sergioles33
+            </span>
+           <h1 class="text-2xl font-bold 
+           leading-tight mt-1">
+                Sergio L. Guevara Sanchez
+           </h1> 
+       </header> 
+       <section class="flex gap-2 mt-3 justify-center">
+            <!-- Twitch Icon -->
+            <a class="bg-purple-100 p-2 size-12 sm:size-16
+         flex items-center justify-center rounded-full
+         hover:scale-115 transition-transform" href="https://twitch.tv"
+          target="_blank" aria-label="Twitch"
+                title="ir a twitch">
+                <svg width="28" heigth="28">
+                    <use xlink:href="./assets/sprite.svg#twitch" />
+                </svg>
+            </a>
+            <a class="bg-zinc-900 p-2 size-12 sm:size-16
+         flex items-center justify-center rounded-full
+         hover:scale-115 transition-transform" href="https://github.com/sergioles33" target="_blank"
+                aria-label="Github" title="ir a github">
+                <svg width="28" heigth="28">
+                    <use xlink:href="./assets/sprite.svg#github" />
+                </svg>
+            </a>
+
+            <a class=" p-2 size-12 sm:size-16
+         flex items-center justify-center rounded-full
+         hover:scale-110 transition-transform bg-gradient-to-tr from-yellow-300 via-pink-600  to-purple-600"
+                href="https://instagram.com" target="_blank" aria-label="Instagram" title="ir a Instagram">
+                <svg width="28" heigth="28">
+                    <use xlink:href="./assets/sprite.svg#instagram" />
+                </svg>
+            </a>
+
+            <a class="bg-white p-2 size-12 sm:size-16
+         flex items-center justify-center rounded-full
+         hover:scale-115 transition-transform" href="https://youtube.com" target="_blank" aria-label="Twitch"
+                title="ir a youtube">
+                <svg width="28" heigth="28">
+                    <use xlink:href="./assets/sprite.svg#youtube" />
+                </svg>
+            </a>
+            <a class="bg-black p-2 size-12 sm:size-16
+         flex items-center justify-center rounded-full
+         hover:scale-115 transition-transform" href="https://x.com" target="_blank" aria-label="Twitch" title="ir a X">
+                <svg width="28" heigth="28">
+                    <use xlink:href="./assets/sprite.svg#x" />
+                </svg>
+            </a>
+            <a class="bg-white p-2 size-12 sm:size-16
+         flex items-center justify-center rounded-full
+         hover:scale-115 transition-transform" href="https://linkedin.com" target="_blank" aria-label="Twitch"
+                title="ir a LinkedIn">
+                <svg width="28" heigth="28">
+                    <use xlink:href="./assets/sprite.svg#linkedin" />
+                </svg>
+            </a>
+        </section>
+        <p class="text-[red] mt-4 text-center text-sm text-balance">
+            divulgador de programacion y cocinero de los cocos
+        </p>        
+    </header>
+    <main class="pt-4">
+        <div class="grid grid-cols-3 grid-rows-2 gap-2
+        w-full">
+            <a href="https://cursoreact.dev" class="
+            relative rounded-3xl overflow-hidden
+            bg-gradient-to-br from-cyan-900
+            to-cyan-700 border border-cyan-900
+            flex flex-col items-start hover:scale-105 
+            transition col-span-2">
+                <span class="absolute b bottom-0">React.js</span>
+                <svg width="100" heigth="100">
+                    <use xlink:href="./assets/sprite.svg#react" />
+                </svg>
+                <span>curso de +14 clases</span>
+
+            </a>
+
+        </div>        
+    </main>
+    <footer>
+        desarrollo con amor por @sergio
+    </footer>
+
+</body>
+
+</html>
