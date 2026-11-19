@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 
 class ProductController extends Controller
 {
@@ -29,7 +30,22 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|numeric|min:0',
             'unit_type' => 'required|string|in:kg,unidad,docena,litro',
+            'image' => 'nullable||image|mimes:jpeg,jpg,png,webp:max2048'
         ]);
+
+        $imagePath = null;
+
+        // --- PROCESAR LA IMAGEN AL CREAR ---
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            
+            // Movemos la imagen a public/images/productos/
+            $file->move(public_path('images/productos'), $filename);
+            
+            // Guardamos la ruta relativa
+            $imagePath = 'images/productos/' . $filename;
+        }
 
         Product::create([
             'user_id' => Auth::id(),
@@ -38,6 +54,7 @@ class ProductController extends Controller
             'price' => $request->price,
             'stock' => $request->stock,
             'unit_type' => $request->unit_type,
+            'image' => $imagePath,
         ]);
 
         return redirect()->route('producer.products.index')->with('success', 'Producto creado exitosamente.');
@@ -65,9 +82,28 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|numeric|min:0',
             'unit_type' => 'required|string|in:kg,unidad,docena,litro',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
         ]);
 
-        $product->update($request->all());
+        $data = $request->only(['name', 'description', 'price', 'stock', 'unit_type']);
+
+        // --- PROCESAR LA IMAGEN AL ACTUALIZAR ---
+        if ($request->hasFile('image')) {
+            // 1. Borrar la imagen anterior del disco si existe
+            if ($product->image && File::exists(public_path($product->image))) {
+                File::delete(public_path($product->image));
+            }
+
+            // 2. Subir la nueva imagen
+            $file = $request->file('image');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('images/productos'), $filename);
+
+            // 3. Añadir la nueva ruta a los datos a actualizar
+            $data['image'] = 'images/productos/' . $filename;
+        }
+
+        $product->update($data);
 
         return redirect()->route('producer.products.index')->with('success', 'Producto actualizado exitosamente.');
     }
@@ -76,6 +112,11 @@ class ProductController extends Controller
     {
         if ($product->user_id !== Auth::id()) {
             abort(403);
+        }
+
+       // --- BORRAR LA IMAGEN FÍSICA AL ELIMINAR EL PRODUCTO ---
+        if ($product->image && File::exists(public_path($product->image))) {
+            File::delete(public_path($product->image));
         }
 
         $product->delete();

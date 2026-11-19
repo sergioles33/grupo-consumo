@@ -49,7 +49,7 @@
                                     <td class="py-3 px-4 font-bold text-indigo-600 dark:text-indigo-400">
                                         ${{ number_format($subtotal, 2) }}
                                     </td>
-                                    //boton para eliminar
+                                    {{-- boton para eliminar --}}
                                     <td class="py-3 px-4 text-center">
                                         <form action="{{ route('client.cart.remove', $id) }}" method="POST" class="inline">
                                             @csrf
@@ -72,15 +72,39 @@
                         </span>
                     </div>
 
-                    <!-- Botones de acción -->
-                    <div class="mt-6 flex justify-between">
-                        <a href="{{ route('client.products.index') }}" class="px-4 py-2 bg-gray-600 text-white rounded-md text-sm font-semibold hover:bg-gray-500 transition">
-                            ← Seguir Comprando
-                        </a>
-                        <button type="button" class="px-4 py-2 bg-green-600 text-white rounded-md text-sm font-semibold hover:bg-green-500 transition">
-                            Proceder al Pago
-                        </button>
-                    </div>
+                  <!-- Formulario y botones de acción -->
+                    <form action="{{ route('client.orders.store') }}" method="POST" class="mt-6 space-y-4">
+                        @csrf
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="delivery_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Fecha de entrega deseada (opcional)
+                                </label>
+                                <input type="date" id="delivery_date" name="delivery_date" value="{{ old('delivery_date') }}"
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm">
+                            </div>
+
+                            <div>
+                                <label for="observations" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                    Observaciones / notas del pedido (opcional)
+                                </label>
+                                <input type="text" id="observations" name="observations" value="{{ old('observations') }}"
+                                    placeholder="Ej. Llamar al llegar o detalles de entrega"
+                                    class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-2">
+                            <a href="{{ route('client.products.index') }}" class="px-4 py-2 bg-gray-600 text-white rounded-md text-sm font-semibold hover:bg-gray-500 transition">
+                                ← Seguir Comprando
+                            </a>
+
+                            <button type="submit" class="px-5 py-2 bg-green-600 text-white rounded-md text-sm font-semibold hover:bg-green-500 transition">
+                                Confirmar Pedido
+                            </button>
+                        </div>
+                    </form>
 
                 @else
                     <div class="text-center py-12 text-gray-500 dark:text-gray-400">

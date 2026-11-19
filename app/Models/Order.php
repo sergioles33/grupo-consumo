@@ -2,7 +2,8 @@
 
 namespace App\Models;
 
-use app\models\User;
+use App\models\User;
+use App\models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 

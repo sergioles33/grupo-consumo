@@ -9,6 +9,9 @@ use App\Http\Controllers\Client\ProductController as ClientProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Models\Product;
+use App\Http\Controllers\Client\OrderController;
+use App\Models\Order;
+
 
 // Ruta pública inicial (muestra los últimos 6 productos en la portada)
 Route::get('/', function () {
@@ -45,40 +48,55 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
         Route::post('/users/{user}/approve', [AdminController::class, 'approve'])->name('users.approve');
-        
+
         // Gestión de Usuarios
         Route::get('/users', [AdminController::class, 'usersIndex'])->name('users.index');
         Route::patch('/users/{user}/toggle', [AdminController::class, 'toggleUser'])->name('users.toggle');
         Route::delete('/users/{user}', [AdminController::class, 'destroy'])->name('users.destroy');
+        // Rutas para editar usuarios
+        Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
+        Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
 
-        // Gestión de Productos (CRUD completo para admin)
+        // Gestión de Productos (CRUD completo para admin productos)
         Route::resource('products', AdminProductController::class);
     });
 
 
     // --- MÓDULO PRODUCTOR ---
-    Route::get('/producer/dashboard', function (){
+    Route::get('/producer/dashboard', function () {
         return view('producer.dashboard');
     })->name('producer.dashboard');
 
-    Route::prefix('producer')->name('producer.')->group(function(){
+    Route::prefix('producer')->name('producer.')->group(function () {
         Route::resource('products', ProductController::class);
     });
 
 
     // --- MÓDULO CLIENTE ---
-    Route::get('/client/dashboard', function (){
-        return view('client.dashboard');
-    })->name('client.dashboard');
 
     Route::prefix('client')->name('client.')->group(function () {
+        // Panel principal del cliente con su historial de pedidos
+        Route::get('/dashboard', function () {
+            $orders = Order::with(['products.producer'])
+                ->where('user_id', Auth::id())
+                ->latest()
+                ->get();
+
+            return view('client.dashboard', compact('orders'));
+        })->name('dashboard');
         // Catálogo de productos
         Route::get('/products', [ClientProductController::class, 'index'])->name('products.index');
 
         // Carrito de compras
         Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-        Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove'); 
+        Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+        // finalizar compra
+        Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+        // pedidos del cliente listar y ver detalle de pedido
+        Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     });
 
 
@@ -86,7 +104,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

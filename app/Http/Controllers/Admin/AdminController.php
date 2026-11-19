@@ -21,6 +21,36 @@ class AdminController extends Controller
         return redirect()->route('admin.dashboard')->with('status','¡Usuario aprobado correctamente!');
     }
 
+    public function editUser(User $user)
+{
+    return view('admin.users.edit', compact('user'));
+}
+
+/**
+ * Actualiza los datos del usuario en la base de datos.
+ */
+public function updateUser(Request $request, User $user)
+{
+    $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+        'role' => ['required', 'string'],
+        'status' => ['required', 'string'],
+        'phone' => ['nullable', 'string', 'max:20'], // Teléfono para Bizum
+    ]);
+
+    $user->update([
+        'name' => $request->name,
+        'email' => $request->email,
+        'phone' => $request->phone,
+        'role' => $request->role,
+        'status' => $request->status,
+       
+    ]);
+
+    return redirect()->route('admin.dashboard')->with('status', 'Usuario actualizado correctamente.');
+}
+
     public function destroy(User $user){
         // 1. Evitar que el administrador se borre a sí mismo por accidente
       if (Auth::id() === $user->id) {
