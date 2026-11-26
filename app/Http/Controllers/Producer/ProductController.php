@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Producer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -30,7 +31,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|numeric|min:0',
             'unit_type' => 'required|string|in:kg,unidad,docena,litro',
-            'image' => 'nullable||image|mimes:jpeg,jpg,png,webp:max2048'
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max2048'
         ]);
 
         $imagePath = null;
@@ -39,10 +40,10 @@ class ProductController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time() . '_' . $file->getClientOriginalName();
-            
+
             // Movemos la imagen a public/images/productos/
             $file->move(public_path('images/productos'), $filename);
-            
+
             // Guardamos la ruta relativa
             $imagePath = 'images/productos/' . $filename;
         }
@@ -114,7 +115,7 @@ class ProductController extends Controller
             abort(403);
         }
 
-       // --- BORRAR LA IMAGEN FÍSICA AL ELIMINAR EL PRODUCTO ---
+        // --- BORRAR LA IMAGEN FÍSICA AL ELIMINAR EL PRODUCTO ---
         if ($product->image && File::exists(public_path($product->image))) {
             File::delete(public_path($product->image));
         }
@@ -123,5 +124,45 @@ class ProductController extends Controller
 
         return redirect()->route('producer.products.index')->with('success', 'Producto eliminado exitosamente.');
     }
-}
 
+    public function orders()
+    {
+        $producerId = Auth::id();
+        $orders = Order::query()
+            ->whereHas('products', function ($query) use ($producerId) {
+                $query->where('user_id', $producerId);
+            })
+            ->with([
+                'user',
+                'products' => function ($query) use ($producerId) {
+                    $query->where('user_id', $producerId);
+                },
+            ])
+            ->latest()
+            ->paginate(10);
+
+        return view('producer.orders.index', compact('orders'));
+    }
+
+    public function markAsPaid(Order $order)
+    {
+        $producerId = Auth::id();
+
+        // Seguridad: comprobar que el pedido contiene al menos un producto de este productor
+        
+        $hasProducerProducts = $order->products()
+            ->where('user_id', $producerId)
+            ->exists();
+
+        if (!$hasProducerProducts) {
+            abort(403, 'No tienes permiso para modificar este pedido.');
+        }
+
+        if ($order->status === 'pending') {
+            $order->update(['status' => 'paid']);
+        }
+
+        return redirect()->route('producer.dashboard')
+            ->with('success', "Pedido #{$order->id} marcado como pagado.");
+    }
+}

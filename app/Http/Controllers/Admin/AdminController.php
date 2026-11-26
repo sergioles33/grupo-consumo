@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use app\Models\User;
+use App\Models\User;
+use App\Models\Subscriber;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,11 @@ class AdminController extends Controller
     public function index(){
         $pendingUsers = User::where('is_active', false)->get();//solo los pend. de aprobar
         $users = User::all(); //muestra todos los usuarios
-        return view('admin.dashboard', compact('pendingUsers', 'users'));
+        $subscribers = Subscriber::orderByRaw("FIELD(status, 'pending', 'approved')")
+            ->latest()
+            ->get();
+
+        return view('admin.dashboard', compact('pendingUsers', 'users', 'subscribers'));
     }
     
     public function approve(User $user){

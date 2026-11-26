@@ -7,10 +7,12 @@ use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\ProductController as ClientProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SubscriberController;
 use Illuminate\Support\Facades\Route;
 use App\Models\Product;
 use App\Http\Controllers\Client\OrderController;
 use App\Models\Order;
+use App\Models\Subscriber;
 
 
 // Ruta pública inicial (muestra los últimos 6 productos en la portada)
@@ -18,6 +20,7 @@ Route::get('/', function () {
     $products = Product::latest()->take(6)->get();
     return view('welcome', compact('products'));
 });
+Route::post('/subscribe', [SubscriberController::class, 'store'])->name('subscribers.store');
 
 // Redirección del dashboard según el rol del usuario
 Route::get('/dashboard', function () {
@@ -59,16 +62,40 @@ Route::middleware(['auth'])->group(function () {
 
         // Gestión de Productos (CRUD completo para admin productos)
         Route::resource('products', AdminProductController::class);
+        //suscripciones
+        Route::patch('/subscribers/{subscriber}/approve', [SubscriberController::class, 'approve'])->name('subscribers.approve');
+        Route::delete('/subscribers/{subscriber}',[SubscriberController::class, 'destroy'])->name('subscribers.destroy');
+
     });
 
 
     // --- MÓDULO PRODUCTOR ---
-    Route::get('/producer/dashboard', function () {
-        return view('producer.dashboard');
-    })->name('producer.dashboard');
 
     Route::prefix('producer')->name('producer.')->group(function () {
+        
+        Route::get('/dashboard', function () {
+            $producerId = Auth::id();
+
+            $orders = Order::query()
+            ->whereHas('products', function ($query) use ($producerId) {
+                $query->where('user_id', $producerId);
+            })
+            ->with([
+                'user',
+                'products' => function ($query) use ($producerId) {
+                    $query->where('user_id', $producerId);
+                },
+            ])
+            ->latest()
+            ->get();
+
+            return view('producer.dashboard', ['orders' => $orders]);
+        })->name('dashboard');
+
+        Route::get('/orders', [ProductController::class, 'orders'])->name('orders.index');
         Route::resource('products', ProductController::class);
+        //confirmar el pago de pedidos
+        Route::patch('/orders/{order}/paid', [ProductController::class, 'markAsPaid'])->name('orders.paid');
     });
 
 

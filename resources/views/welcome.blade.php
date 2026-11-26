@@ -27,7 +27,7 @@
             <div class="flex flex-wrap items-center justify-center md:justify-start gap-6">
                 <a href="#" class="text-[#FF6B35] underline underline-offset-4 font-semibold">Inicio</a>
                 <a href="#filosofia" class="hover:text-[#FF6B35] transition">Quiénes Somos</a>
-                <a href="#catalogo" class="hover:text-[#FF6B35] transition">Cesta Semanal</a>
+                <a href="#catalogo" class="hover:text-[#FF6B35] transition">Productos Destacados</a>
                 <a href="#blog" class="hover:text-[#FF6B35] transition">Noticias</a>
                 <a href="#contacto" class="hover:text-[#FF6B35] transition">Contacto</a>
             </div>
@@ -245,23 +245,36 @@
                 Novedades y Recetas del Colectivo
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
                 <div class="bg-white p-4 space-y-2">
-                    <img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&q=80&w=500"
-                        class="w-full h-40 object-cover">
-                    <h4 class="font-bold text-sm text-stone-900">Comienza la temporada de aguacates de Málaga</h4>
-                    <p class="text-xs text-stone-500">Conoce al productor de nuestra red que cultiva en axarquía de
-                        forma sostenible.</p>
+                    <a href="https://comprarfrutastropicales.es/temporada-aguacate-espana-guia-completa-desde-la-costa-tropical/"
+                        target="_blank" rel="noopener noreferrer" class="block overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&q=80&w=500"
+                            class="w-full h-40 object-cover transition duration-300 group-hover:scale-105">
+                    </a>
+                    <h4 class="font-bold text-sm text-stone-900">Comienza la temporada de aguacates de Granada</h4>
+                    <p class="text-xs text-stone-500">Conoce al productor de nuestra red que cultiva en motril de
+                        forma sostenible.
+                    </p>
                 </div>
+
                 <div class="bg-white p-4 space-y-2">
-                    <img src="https://images.unsplash.com/photo-1515586000433-45406d8e6662?auto=format&fit=crop&q=80&w=500"
-                        class="w-full h-40 object-cover">
+                    <a href="https://facilycasero.com/como-mantener-la-lechuga-fresca/" target="_blank"
+                        rel="noopener noreferrer" class="block overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&q=80&w=500"
+                            class="w-full h-40 object-cover transition duration-300 group-hover:scale-105">
+                    </a>
                     <h4 class="font-bold text-sm text-stone-900">Consejos para conservar tus verduras de hoja</h4>
                     <p class="text-xs text-stone-500">Trucos sencillos para que tus lechugas y acelgas duren frescas
                         toda la semana.</p>
                 </div>
+
                 <div class="bg-white p-4 space-y-2">
-                    <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&q=80&w=500"
-                        class="w-full h-40 object-cover">
+                    <a href="https://comedelahuerta.com/categoria-producto/cestas-ecologicas/" target="_blank"
+                        rel="noopener noreferrer" class="block overflow-hidden group">
+                        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&q=80&w=500"
+                            class="w-full h-40 object-cover transition duration-300 group-hover:scale-105">
+                    </a>
                     <h4 class="font-bold text-sm text-stone-900">Receta: Crema de calabaza de la huerta</h4>
                     <p class="text-xs text-stone-500">Una opción reconfortante y fácil de preparar con los ingredientes
                         de la cesta.</p>
@@ -276,7 +289,7 @@
             class="max-w-4xl mx-auto bg-[#FFFDF9] text-gray-800 p-8 shadow-2xl rounded-sm absolute -top-20 left-1/2 transform -translate-x-1/2 w-11/12 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm border-t-4 border-[#FF6B35]">
             <div>
                 <p class="font-bold text-[#1B3B2B] mb-1">Punto de Recogida</p>
-                <p class="text-gray-600">Local de la Asociación<br>Calle Mayor, 45, Madrid</p>
+                <p class="text-gray-600">Local de la Asociación<br>Calle yerma, 6, granada</p>
             </div>
             <div>
                 <p class="font-bold text-[#1B3B2B] mb-1">Atención al Socio</p>
@@ -293,18 +306,29 @@
             <p class="text-sm text-emerald-200 max-w-md mx-auto">Recibe avisos sobre la apertura de pedidos semanales y
                 talleres comunitarios.</p>
 
-            <form class="flex justify-center max-w-md mx-auto gap-2">
+            <form  id="suscrito" action="{{ route('subscribers.store') }}#suscrito" method="post"
+                class="flex justify-center max-w-md mx-auto gap-2">
                 @csrf
-                <input type="email" placeholder="Tu correo electrónico *"
+                <input type="email" name="email" value="{{ old('email') }}" required
+                    placeholder="Tu correo electrónico *"
                     class="px-4 py-2 text-gray-800 w-full rounded-none focus:outline-none">
                 <button type="submit"
                     class="bg-[#FF6B35] text-white px-6 py-2 font-bold hover:bg-[#e05a2b] transition">Unirme</button>
             </form>
+            {{-- Mensajes de confirmación o error --}}
+            @if (session('newsletter_success'))
+                <p class="mt-3 text-sm text-green-700 font-medium">{{ session('newsletter_success') }}</p>
+            @endif
+
+            @error('email')
+                <p class="mt-3 text-sm text-red-600 font-medium">{{ $message }}</p>
+            @enderror
 
             <div class="flex justify-center space-x-8 text-[#FF6B35] font-bold text-base pt-4">
-                <a href="#" class="hover:underline">Facebook</a>
-                <a href="#" class="hover:underline">Instagram</a>
-                <a href="#" class="hover:underline">Canal de Telegram</a>
+                <a href="https://www.facebook.com" class="hover:underline" target="_blank">Facebook</a>
+                <a href="https://www.instagram.com" class="hover:underline" target="_blank"Instagram</a>
+                    <a href="https://www.grupostelegram.net/consumo.html" target="_blank"
+                        class="hover:underline">Canal de Telegram</a>
             </div>
 
             <p class="text-xs text-stone-400 pt-8">

@@ -19,9 +19,11 @@
                 </div>
             @endif
 
-            <!-- Resumen del pedido -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg border border-gray-200 dark:border-gray-700 p-6 text-gray-900 dark:text-gray-100">
-                <div class="flex flex-wrap justify-between items-center gap-4 border-b border-gray-200 dark:border-gray-700 pb-4 mb-4">
+            <!-- Caja principal: Resumen del pedido -->
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg border border-gray-200 dark:border-gray-700 p-6 text-gray-900 dark:text-gray-100 space-y-6">
+
+                <!-- Cabecera del resumen -->
+                <div class="flex flex-wrap justify-between items-center gap-4 border-b border-gray-200 dark:border-gray-700 pb-4">
                     <div>
                         <h3 class="text-lg font-semibold">Resumen del Pedido #{{ $order->id }}</h3>
                         <p class="text-sm text-gray-500 dark:text-gray-400">
@@ -34,7 +36,8 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                <!-- Datos generales del pedido -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm border-b border-gray-200 dark:border-gray-700 pb-6">
                     <div>
                         <span class="text-gray-500 dark:text-gray-400 block">Estado</span>
                         <span class="mt-1 inline-block px-2.5 py-1 text-xs font-semibold rounded-full
@@ -57,59 +60,77 @@
                 </div>
 
                 @if($order->observations)
-                    <div class="mt-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-md text-sm">
+                    <div class="p-3 bg-gray-50 dark:bg-gray-700/50 rounded-md text-sm border border-gray-200 dark:border-gray-700">
                         <span class="font-semibold">Observaciones:</span> {{ $order->observations }}
                     </div>
                 @endif
-            </div>
 
-            <!-- Productos y datos de Bizum -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg border border-gray-200 dark:border-gray-700 p-6 text-gray-900 dark:text-gray-100">
-                <h3 class="text-lg font-semibold mb-4">
-                    💳 Productos y Datos de Pago por Bizum
-                </h3>
+                <!-- Cajas de cada productor dentro de la caja de resumen -->
+                @php
+                    $productsByProducer = $order->products->groupBy(function ($product) {
+                        return $product->producer->id ?? $product->user_id ?? 'sin_productor';
+                    });
+                    $producerNumber = 1;
+                @endphp
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400">
-                                <th class="py-3 px-4">Producto</th>
-                                <th class="py-3 px-4">Productor</th>
-                                <th class="py-3 px-4">Teléfono Bizum</th>
-                                <th class="py-3 px-4">Cantidad</th>
-                                <th class="py-3 px-4">Precio unit.</th>
-                                <th class="py-3 px-4 text-right">Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                            @foreach($order->products as $product)
-                                @php
-                                    $unitPrice = $product->pivot->price ?? $product->price;
-                                    $quantity = $product->pivot->quantity;
-                                    $lineSubtotal = $unitPrice * $quantity;
-                                @endphp
-                                <tr>
-                                    <td class="py-3 px-4 font-semibold">{{ $product->name }}</td>
-                                    <td class="py-3 px-4 text-sm text-gray-700 dark:text-gray-300">
-                                        {{ $product->producer->name ?? 'Productor no asignado' }}
-                                    </td>
-                                    <td class="py-3 px-4 text-sm font-bold text-green-600 dark:text-green-400">
-                                        {{ $product->producer->phone ?? 'No disponible' }}
-                                    </td>
-                                    <td class="py-3 px-4 text-sm">
-                                        {{ $quantity }} {{ $product->unit_type ?? 'ud.' }}
-                                    </td>
-                                    <td class="py-3 px-4 text-sm">
-                                        {{ number_format($unitPrice, 2) }} €
-                                    </td>
-                                    <td class="py-3 px-4 font-semibold text-right">
-                                        {{ number_format($lineSubtotal, 2) }} €
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                <div class="space-y-4">
+                    @foreach($productsByProducer as $producerKey => $producerProducts)
+                        @php
+                            $firstProduct = $producerProducts->first();
+                            $producer = $firstProduct->producer ?? null;
+                            $producerTotal = 0;
+                        @endphp
+
+                        <!-- Caja individual por productor -->
+                        <div class="bg-gray-50 dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-700 p-5 space-y-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-gray-200 dark:border-gray-700 pb-3">
+                                <h4 class="font-semibold text-base">
+                                    Productor {{ $producerNumber++ }}: {{ $producer->name ?? 'Productor no asignado' }}
+                                </h4>
+                                <span class="text-sm font-semibold text-green-600 dark:text-green-400">
+                                    Bizum: {{ $producer->phone ?? 'No disponible' }}
+                                </span>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400">
+                                            <th class="py-2 px-3">Producto</th>
+                                            <th class="py-2 px-3">Cantidad</th>
+                                            <th class="py-2 px-3">Precio unit.</th>
+                                            <th class="py-2 px-3 text-right">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+                                        @foreach($producerProducts as $product)
+                                            @php
+                                                $unitPrice = $product->pivot->price ?? $product->price;
+                                                $quantity = $product->pivot->quantity;
+                                                $lineSubtotal = $unitPrice * $quantity;
+                                                $producerTotal += $lineSubtotal;
+                                            @endphp
+                                            <tr>
+                                                <td class="py-2 px-3 font-medium">{{ $product->name }}</td>
+                                                <td class="py-2 px-3">{{ $quantity }} {{ $product->unit_type ?? 'ud.' }}</td>
+                                                <td class="py-2 px-3">{{ number_format($unitPrice, 2) }} €</td>
+                                                <td class="py-2 px-3 font-semibold text-right">{{ number_format($lineSubtotal, 2) }} €</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="flex justify-end text-sm font-semibold pt-2 border-t border-gray-200 dark:border-gray-700">
+                                Total a pagar a {{ $producer->name ?? 'este productor' }}:
+                                <span class="font-bold text-indigo-600 dark:text-indigo-400 ml-2">
+                                    {{ number_format($producerTotal, 2) }} €
+                                </span>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
+
             </div>
 
         </div>
