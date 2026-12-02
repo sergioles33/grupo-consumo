@@ -5,18 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Iniciar Sesión - Grupo de Consumo</title>
+    <x-theme-init />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    {{-- modo oscuro o claro --}}
-    <script>
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
+    
 </head>
 
 <body

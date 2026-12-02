@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\models\User;
-use App\models\Product;
+use App\Models\User;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -32,7 +32,7 @@ class Order extends Model
     public function products()
     {
         return $this->belongsToMany(Product::class, 'order_product')
-                    ->withPivot('quantity', 'price')
+                    ->withPivot('quantity', 'price', 'is_paid')
                     ->withTimestamps();
     }
     

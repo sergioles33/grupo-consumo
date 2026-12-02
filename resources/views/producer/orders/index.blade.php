@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-[#1B3B2B] dark:text-[#EBE5DC] text-center tracking-tight leading-tight px-12 sm:px-0">
                 {{ __('Pedidos Recibidos') }}
             </h2>
         </div>

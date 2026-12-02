@@ -20,8 +20,7 @@
         </div>
 
         {{-- Bloque Central y Derecho (Verde Oscuro - Ocupa 2/3) --}}
-        <div
-            class="flex flex-col md:flex-row items-center justify-between flex-1 px-8 py-4 text-sm font-medium text-white w-full md:w-2/3 gap-4">
+        <div class="flex flex-col md:flex-row items-center justify-between flex-1 px-8 py-4 text-sm font-medium text-white w-full md:w-2/3 gap-4">
 
             {{-- Enlaces de navegación central --}}
             <div class="flex flex-wrap items-center justify-center md:justify-start gap-6">

@@ -1,102 +1,133 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2
+            class="text-center text-2xl font-bold leading-tight tracking-tight text-[#10241A] dark:text-[#EBE5DC] sm:text-3xl md:text-4xl">
             {{ __('Panel de Productor') }}
         </h2>
     </x-slot>
 
-    <div class="py-12 bg-gray-100 dark:bg-gray-900 min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="min-h-screen bg-[#DFD6C7] py-12 dark:bg-[#0B1912]">
+        <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
 
+            <!-- Alerta de sesión -->
             @if (session('success'))
-                <div class="p-4 bg-green-100 border border-green-400 text-green-700 rounded-md text-sm">
-                    {{ session('success') }}
+                <div
+                    class="flex items-center gap-3 rounded-2xl border border-[#10241A]/30 bg-[#1B3B2B] px-5 py-4 text-sm font-medium text-[#EBE5DC] shadow-sm dark:border-[#FF6B35]/50 dark:bg-[#1B3B2B] dark:text-[#EBE5DC]">
+                    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-[#FF6B35]"></span>
+                    <span>{{ session('success') }}</span>
                 </div>
             @endif
 
             <!-- Tarjeta de bienvenida y gestión de productos -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+            <div
+                class="overflow-hidden rounded-3xl border border-[#10241A]/25 bg-[#F7F3EC] p-6 shadow-sm dark:border-[#EBE5DC]/15 dark:bg-[#163023] sm:p-8">
+                <h3 class="text-xl font-bold text-[#10241A] dark:text-[#EBE5DC]">
                     {{ __('¡Bienvenido al panel de Productor!') }}
+                </h3>
+                <p class="mt-2 max-w-2xl text-sm text-[#1B3B2B]/85 dark:text-[#EBE5DC]/80">
+                    Gestiona tu catálogo de productos locales, actualiza tu stock y confirma los pagos recibidos por Bizum.
+                </p>
 
-                    <div class="mt-4">
-                        <a href="{{ route('producer.products.index') }}"
-                            class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
-                            Gestionar mis Productos
-                        </a>
-                    </div>
+                <div class="mt-6">
+                    <a href="{{ route('producer.products.index') }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-full bg-[#FF6B35] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#e55a28]">
+                        <span class="text-lg leading-none">🧺</span>
+                        <span>Gestionar mis Productos</span>
+                    </a>
                 </div>
             </div>
 
             <!-- Pedidos Recibidos -->
             <div
-                class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900 dark:text-gray-100 space-y-6">
-                <h3 class="text-lg font-medium">
-                    📥 Pedidos Recibidos
+                class="space-y-6 overflow-hidden rounded-3xl border border-[#10241A]/25 bg-[#F7F3EC] p-6 shadow-sm dark:border-[#EBE5DC]/15 dark:bg-[#163023] sm:p-8">
+                <h3 class="flex items-center gap-2.5 text-xl font-bold text-[#10241A] dark:text-[#EBE5DC]">
+                    <span class="text-xl leading-none">📥</span>
+                    <span>Pedidos Recibidos</span>
                 </h3>
 
                 @if (isset($orders) && $orders->count() > 0)
-                    <div class="space-y-6">
+                    <div class="space-y-5">
                         @foreach ($orders as $order)
                             @php
                                 $producerSubtotal = 0;
+                                $isProducerPaid = $order->products->every(fn ($p) => (bool) $p->pivot->is_paid);
                             @endphp
 
-                            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-5 space-y-4">
+                            <div
+                                class="space-y-4 rounded-2xl border border-[#10241A]/20 bg-[#EAE2D3] p-5 dark:border-[#EBE5DC]/15 dark:bg-[#0E2017] sm:p-6">
                                 <!-- Cabecera del pedido y datos del cliente -->
                                 <div
-                                    class="flex flex-wrap justify-between items-start gap-4 border-b border-gray-200 dark:border-gray-700 pb-3">
+                                    class="flex flex-wrap items-start justify-between gap-4 border-b border-[#10241A]/20 pb-4 dark:border-[#EBE5DC]/15">
                                     <div>
-                                        <div class="flex items-center gap-3">
-                                            <span class="font-bold text-base">Pedido #{{ $order->id }}</span>
+                                        <div class="flex flex-wrap items-center gap-3">
+                                            <span class="text-base font-bold text-[#10241A] dark:text-[#EBE5DC]">
+                                                Pedido #{{ $order->id }}
+                                            </span>
                                             <span
-                                                class="px-2.5 py-0.5 text-xs font-semibold rounded-full
-                                                {{ $order->status === 'paid' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
-                                                {{ $order->status === 'pending' ? 'Pendiente de Bizum' : $order->status }}
+                                                class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold
+                                                {{ $isProducerPaid
+                                                    ? 'bg-emerald-800/15 text-[#10241A] dark:bg-emerald-400/20 dark:text-emerald-200'
+                                                    : 'bg-[#FF6B35]/20 text-[#9c320c] dark:bg-[#FF6B35]/25 dark:text-[#ffb092]' }}">
+                                                {{ $isProducerPaid ? 'Tu parte cobrada' : 'Pendiente de Bizum' }}
                                             </span>
                                         </div>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                        <p class="mt-1.5 text-xs text-[#1B3B2B]/85 dark:text-[#EBE5DC]/75">
                                             Fecha: {{ $order->created_at->format('d/m/Y H:i') }}
                                             @if ($order->delivery_date)
-                                                · Entrega deseada: <strong>{{ $order->delivery_date }}</strong>
+                                                · Entrega deseada: <strong class="font-bold text-[#10241A] dark:text-[#EBE5DC]">{{ $order->delivery_date }}</strong>
                                             @endif
                                         </p>
                                     </div>
 
                                     <!-- Datos del cliente -->
-                                    <div class="text-xs sm:text-sm bg-gray-50 dark:bg-gray-700/50 p-3 rounded-md">
-                                        <p class="font-semibold">Cliente: {{ $order->user->name ?? 'Cliente' }}</p>
+                                    <div
+                                        class="rounded-xl border border-[#10241A]/15 bg-[#F7F3EC] px-4 py-3 text-xs text-[#10241A] dark:border-[#EBE5DC]/15 dark:bg-[#163023] dark:text-[#EBE5DC] sm:text-sm">
+                                        <p class="font-bold">Cliente: {{ $order->user->name ?? 'Cliente' }}</p>
                                         @if (!empty($order->user->email))
-                                            <p class="text-gray-600 dark:text-gray-400">Email:
-                                                {{ $order->user->email }}</p>
+                                            <p class="mt-0.5 text-[#1B3B2B]/85 dark:text-[#EBE5DC]/80">
+                                                Email: {{ $order->user->email }}
+                                            </p>
                                         @endif
                                         @if (!empty($order->user->phone))
-                                            <p class="text-gray-600 dark:text-gray-400">Teléfono:
-                                                {{ $order->user->phone }}</p>
+                                            <p class="mt-0.5 text-[#1B3B2B]/85 dark:text-[#EBE5DC]/80">
+                                                Teléfono: {{ $order->user->phone }}
+                                            </p>
                                         @endif
                                     </div>
                                 </div>
 
                                 @if ($order->observations)
                                     <div
-                                        class="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-md text-xs sm:text-sm">
-                                        <span class="font-semibold">Observaciones:</span> {{ $order->observations }}
+                                        class="rounded-xl border border-[#10241A]/15 bg-[#F7F3EC] p-3.5 text-xs text-[#10241A] dark:border-[#EBE5DC]/15 dark:bg-[#163023] dark:text-[#EBE5DC] sm:text-sm">
+                                        <span class="font-bold">Observaciones:</span>
+                                        <span class="text-[#1B3B2B]/90 dark:text-[#EBE5DC]/85">{{ $order->observations }}</span>
                                     </div>
                                 @endif
 
                                 <!-- Productos del productor dentro de este pedido -->
                                 <div class="overflow-x-auto">
-                                    <table class="w-full text-left border-collapse">
+                                    <table class="min-w-full divide-y divide-[#10241A]/20 text-left dark:divide-[#EBE5DC]/15">
                                         <thead>
-                                            <tr
-                                                class="border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400">
-                                                <th class="py-2 px-3">Producto</th>
-                                                <th class="py-2 px-3">Cantidad</th>
-                                                <th class="py-2 px-3">Precio unit.</th>
-                                                <th class="py-2 px-3 text-right">Subtotal</th>
+                                            <tr>
+                                                <th
+                                                    class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#1B3B2B]/80 dark:text-[#EBE5DC]/70">
+                                                    Producto
+                                                </th>
+                                                <th
+                                                    class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#1B3B2B]/80 dark:text-[#EBE5DC]/70">
+                                                    Cantidad
+                                                </th>
+                                                <th
+                                                    class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#1B3B2B]/80 dark:text-[#EBE5DC]/70">
+                                                    Precio unit.
+                                                </th>
+                                                <th
+                                                    class="px-3 py-2 text-right text-xs font-bold uppercase tracking-wider text-[#1B3B2B]/80 dark:text-[#EBE5DC]/70">
+                                                    Subtotal
+                                                </th>
                                             </tr>
                                         </thead>
-                                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+                                        <tbody class="divide-y divide-[#10241A]/15 text-sm dark:divide-[#EBE5DC]/10">
                                             @foreach ($order->products as $product)
                                                 @php
                                                     $unitPrice = $product->pivot->price ?? $product->price;
@@ -104,13 +135,19 @@
                                                     $lineSubtotal = $unitPrice * $quantity;
                                                     $producerSubtotal += $lineSubtotal;
                                                 @endphp
-                                                <tr>
-                                                    <td class="py-2 px-3 font-medium">{{ $product->name }}</td>
-                                                    <td class="py-2 px-3">{{ $quantity }}
-                                                        {{ $product->unit_type ?? 'ud.' }}</td>
-                                                    <td class="py-2 px-3">{{ number_format($unitPrice, 2) }} €</td>
-                                                    <td class="py-2 px-3 font-semibold text-right">
-                                                        {{ number_format($lineSubtotal, 2) }} €</td>
+                                                <tr class="transition hover:bg-[#DFD6C7]/70 dark:hover:bg-[#163023]/70">
+                                                    <td class="px-3 py-2.5 font-bold text-[#10241A] dark:text-[#EBE5DC]">
+                                                        {{ $product->name }}
+                                                    </td>
+                                                    <td class="px-3 py-2.5 text-[#1B3B2B]/85 dark:text-[#EBE5DC]/80">
+                                                        {{ $quantity }} {{ $product->unit_type ?? 'ud.' }}
+                                                    </td>
+                                                    <td class="px-3 py-2.5 text-[#1B3B2B]/85 dark:text-[#EBE5DC]/80">
+                                                        {{ number_format($unitPrice, 2) }} €
+                                                    </td>
+                                                    <td class="px-3 py-2.5 text-right font-bold text-[#10241A] dark:text-[#EBE5DC]">
+                                                        {{ number_format($lineSubtotal, 2) }} €
+                                                    </td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -119,29 +156,31 @@
 
                                 <!-- Total de este productor en el pedido y botón de confirmación -->
                                 <div
-                                    class="flex flex-wrap justify-between items-center gap-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+                                    class="flex flex-wrap items-center justify-between gap-4 border-t border-[#10241A]/20 pt-3.5 dark:border-[#EBE5DC]/15">
                                     <div>
-                                        @if ($order->status === 'pending')
+                                        @if (! $isProducerPaid)
                                             <form action="{{ route('producer.orders.paid', $order->id) }}"
                                                 method="POST"
-                                                onsubmit="return confirm('¿Confirmas que has recibido el pago por Bizum del Pedido #{{ $order->id }}?');">
+                                                onsubmit="return confirm('¿Confirmas que has recibido el pago por Bizum de tu parte del Pedido #{{ $order->id }}?');">
                                                 @csrf
                                                 @method('PATCH')
                                                 <button type="submit"
-                                                    class="inline-flex items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition">
-                                                    ✅ Confirmar Bizum recibido
+                                                    class="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B3B2B] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#EBE5DC] shadow-sm transition hover:bg-[#10241A] dark:bg-[#EBE5DC] dark:text-[#10241A] dark:hover:bg-[#dcd4c8]">
+                                                    <span class="text-sm leading-none">✅</span>
+                                                    <span>Confirmar Bizum recibido</span>
                                                 </button>
                                             </form>
                                         @else
-                                            <span class="text-xs font-semibold text-green-600 dark:text-green-400">
+                                            <span
+                                                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-800/15 px-3.5 py-1.5 text-xs font-bold text-[#10241A] dark:bg-emerald-400/20 dark:text-emerald-200">
                                                 ✔ Pago confirmado
                                             </span>
                                         @endif
                                     </div>
 
-                                    <p class="text-sm font-semibold">
+                                    <p class="text-sm font-bold text-[#10241A] dark:text-[#EBE5DC]">
                                         Tu total en este pedido:
-                                        <span class="text-base font-bold text-indigo-600 dark:text-indigo-400 ml-1">
+                                        <span class="ml-1.5 text-base font-bold text-[#d94e1f] dark:text-[#FF6B35]">
                                             {{ number_format($producerSubtotal, 2) }} €
                                         </span>
                                     </p>
@@ -150,7 +189,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                    <p class="text-sm text-[#1B3B2B]/85 dark:text-[#EBE5DC]/80">
                         Todavía no has recibido ningún pedido con tus productos.
                     </p>
                 @endif

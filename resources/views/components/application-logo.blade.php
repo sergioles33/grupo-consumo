@@ -1,1 +1,1 @@
-<img src="{{ asset('images/logoConsumo.jpg') }}" class="h-14 w-14 rounded-full object-cover border border-gray-300 dark:border-gray-600 bg-white shadow-sm transition-transform duration-300 ease-in-out hover:scale-125" alt="logoConsumo">
+<img src="{{ asset('images/logoConsumo.jpg') }}" class="h-14 w-14 rounded-full object-cover border border-gray-300 dark:border-gray-600 bg-white shadow-sm transition-transform duration-300 ease-in-out hover:scale-105" alt="logoConsumo">

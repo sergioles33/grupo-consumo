@@ -11,23 +11,25 @@ use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
-    public function index(){
+    public function index()
+    {
         $orders = Order::with(['products.producer'])
-        ->where('user_id', Auth::id())
-        ->latest()
-        ->paginate(10);
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(10);
 
         return view('client.orders.index', compact('orders'));
     }
 
-    public function show(Order $order){
+    public function show(Order $order)
+    {
         if ($order->user_id !== Auth::id()) {
-        abort(403);
-    }
+            abort(403);
+        }
 
-    $order->load(['products.producer']);
+        $order->load(['products.producer']);
 
-    return view('client.orders.show', compact('order'));
+        return view('client.orders.show', compact('order'));
     }
     public function store(Request $request)
     {

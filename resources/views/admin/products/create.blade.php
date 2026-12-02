@@ -1,32 +1,35 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2 class="text-center text-2xl font-bold leading-tight tracking-tight text-[#1B3B2B] dark:text-[#EBE5DC] sm:text-3xl md:text-4xl">
             {{ __('Crear Nuevo Producto (Panel Administrador)') }}
         </h2>
     </x-slot>
 
-    <div class="py-12 bg-gray-100 dark:bg-gray-900 min-h-screen">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                
+    <div class="min-h-screen bg-[#EBE5DC] py-12 dark:bg-[#10241A]">
+        <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
+            <div class="overflow-hidden rounded-3xl border border-[#1B3B2B]/10 bg-[#f6f2ec] p-6 shadow-sm dark:border-[#EBE5DC]/10 dark:bg-[#1B3B2B] sm:p-8">
+
                 <!-- Errores de validación -->
                 @if ($errors->any())
-                    <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-md text-sm">
-                        <ul>
+                    <div class="mb-6 rounded-2xl border border-red-400/50 bg-red-100/90 p-4 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-950/60 dark:text-red-200">
+                        <ul class="space-y-1">
                             @foreach ($errors->all() as $error)
-                                <li>- {{ $error }}</li>
+                                <li>• {{ $error }}</li>
                             @endforeach
                         </ul>
                     </div>
                 @endif
 
-                <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                     @csrf
 
                     <!-- SELECCIONAR PRODUCTOR -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Asignar a Productor:</label>
-                        <select name="user_id" required class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <label for="user_id" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                            Asignar a Productor:
+                        </label>
+                        <select id="user_id" name="user_id" required
+                            class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:focus:border-[#FF6B35]">
                             <option value="">-- Selecciona un productor --</option>
                             @foreach($producers as $producer)
                                 <option value="{{ $producer->id }}" {{ old('user_id') == $producer->id ? 'selected' : '' }}>
@@ -38,54 +41,68 @@
 
                     <!-- Nombre del producto -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre del Producto:</label>
-                        <input type="text" name="name" value="{{ old('name') }}" required 
-                            class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm">
+                        <label for="name" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                            Nombre del Producto:
+                        </label>
+                        <input id="name" type="text" name="name" value="{{ old('name') }}" required
+                            class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">
                     </div>
 
                     <!-- Descripción -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Descripción:</label>
-                        <textarea name="description" rows="3" 
-                            class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm">{{ old('description') }}</textarea>
+                        <label for="description" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                            Descripción:
+                        </label>
+                        <textarea id="description" name="description" rows="3"
+                            class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">{{ old('description') }}</textarea>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
                         <!-- Precio -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Precio (€):</label>
-                            <input type="number" step="0.01" min="0" name="price" value="{{ old('price') }}" required 
-                                class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm">
+                            <label for="price" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                                Precio (€):
+                            </label>
+                            <input id="price" type="number" step="0.01" min="0" name="price" value="{{ old('price') }}" required
+                                class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">
                         </div>
 
                         <!-- Stock -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Stock / Cantidad:</label>
-                            <input type="number" step="0.01" min="0" name="stock" value="{{ old('stock') }}" required 
-                                class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm">
+                            <label for="stock" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                                Stock / Cantidad:
+                            </label>
+                            <input id="stock" type="number" step="0.01" min="0" name="stock" value="{{ old('stock') }}" required
+                                class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">
                         </div>
 
                         <!-- Tipo de Unidad -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tipo de Unidad (ej. kg, ud):</label>
-                            <input type="text" name="unit_type" value="{{ old('unit_type', 'kg') }}" required 
-                                class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm">
+                            <label for="unit_type" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                                Tipo de Unidad (ej. kg, ud):
+                            </label>
+                            <input id="unit_type" type="text" name="unit_type" value="{{ old('unit_type', 'kg') }}" required
+                                class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">
                         </div>
                     </div>
 
                     <!-- Imagen -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Imagen del Producto:</label>
-                        <input type="file" name="image" accept="image/*" 
-                            class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        <label for="image" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                            Imagen del Producto:
+                        </label>
+                        <input id="image" type="file" name="image" accept="image/*"
+                            class="mt-1.5 block w-full text-sm text-[#1B3B2B]/80 file:mr-4 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#1B3B2B] file:px-4 file:py-2 file:text-xs file:font-bold file:uppercase file:tracking-wider file:text-[#EBE5DC] hover:file:bg-[#10241A] dark:text-[#EBE5DC]/80 dark:file:bg-[#EBE5DC] dark:file:text-[#10241A] dark:hover:file:bg-[#dcd4c8]">
                     </div>
 
                     <!-- Botones -->
-                    <div class="flex justify-end gap-2 pt-4">
-                        <a href="{{ route('admin.products.index') }}" class="px-4 py-2 bg-gray-600 text-white rounded-md text-xs font-semibold uppercase tracking-widest hover:bg-gray-500">
+                    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-[#1B3B2B]/10 pt-6 dark:border-[#EBE5DC]/10">
+                        <a href="{{ route('admin.products.index') }}"
+                            class="inline-flex items-center justify-center rounded-full border border-[#1B3B2B]/25 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1B3B2B] transition hover:bg-[#1B3B2B]/10 dark:border-[#EBE5DC]/25 dark:text-[#EBE5DC] dark:hover:bg-[#EBE5DC]/10">
                             Cancelar
                         </a>
-                        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-xs font-semibold uppercase tracking-widest hover:bg-indigo-500">
+                        <button type="submit"
+                            class="inline-flex items-center justify-center rounded-full bg-[#FF6B35] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#e55a28]">
                             Guardar Producto
                         </button>
                     </div>

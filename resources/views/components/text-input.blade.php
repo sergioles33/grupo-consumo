@@ -2,4 +2,4 @@
 
 @props(['disabled' => false])
 
-<input {{ $disabled ? 'disabled' : '' }} {!! $attributes->merge(['class' => 'border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm']) !!}>
+<input {{ $disabled ? 'disabled' : '' }} {!! $attributes->merge(['class' => 'rounded-xl border border-[#1B3B2B]/25 dark:border-[#EBE5DC]/20 bg-[#FAF7F2] dark:bg-[#10241A] text-[#1B3B2B] dark:text-[#EBE5DC] placeholder-[#1B3B2B]/45 dark:placeholder-[#EBE5DC]/45 shadow-sm focus:outline-none focus:ring-0 focus:border-[#FF6B35] dark:focus:border-[#8FB996] transition-colors duration-200']) !!}>

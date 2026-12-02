@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Client\CartController;
+use App\Http\Controllers\Client\FavoriteProductController;
 use App\Http\Controllers\Client\ProductController as ClientProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriberController;
@@ -47,8 +48,8 @@ Route::get('/dashboard', function () {
 // =========================================================================
 Route::middleware(['auth'])->group(function () {
 
-    // --- MÓDULO ADMINISTRADOR ---
-    Route::prefix('admin')->name('admin.')->group(function () {
+    // --- MODULO ADMINISTRADOR ---
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
         Route::post('/users/{user}/approve', [AdminController::class, 'approve'])->name('users.approve');
 
@@ -64,30 +65,29 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('products', AdminProductController::class);
         //suscripciones
         Route::patch('/subscribers/{subscriber}/approve', [SubscriberController::class, 'approve'])->name('subscribers.approve');
-        Route::delete('/subscribers/{subscriber}',[SubscriberController::class, 'destroy'])->name('subscribers.destroy');
-
+        Route::delete('/subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
     });
 
 
-    // --- MÓDULO PRODUCTOR ---
+    // --- MODULO PRODUCTOR ---
 
-    Route::prefix('producer')->name('producer.')->group(function () {
-        
+    Route::prefix('producer')->name('producer.')->middleware('role:producer')->group(function () {
+
         Route::get('/dashboard', function () {
             $producerId = Auth::id();
 
             $orders = Order::query()
-            ->whereHas('products', function ($query) use ($producerId) {
-                $query->where('user_id', $producerId);
-            })
-            ->with([
-                'user',
-                'products' => function ($query) use ($producerId) {
+                ->whereHas('products', function ($query) use ($producerId) {
                     $query->where('user_id', $producerId);
-                },
-            ])
-            ->latest()
-            ->get();
+                })
+                ->with([
+                    'user',
+                    'products' => function ($query) use ($producerId) {
+                        $query->where('user_id', $producerId);
+                    },
+                ])
+                ->latest()
+                ->get();
 
             return view('producer.dashboard', ['orders' => $orders]);
         })->name('dashboard');
@@ -99,9 +99,9 @@ Route::middleware(['auth'])->group(function () {
     });
 
 
-    // --- MÓDULO CLIENTE ---
+    // --- MODULO CLIENTE ---
 
-    Route::prefix('client')->name('client.')->group(function () {
+    Route::prefix('client')->name('client.')->middleware('role:client')->group(function () {
         // Panel principal del cliente con su historial de pedidos
         Route::get('/dashboard', function () {
             $orders = Order::with(['products.producer'])
@@ -111,19 +111,21 @@ Route::middleware(['auth'])->group(function () {
 
             return view('client.dashboard', compact('orders'));
         })->name('dashboard');
-        // Catálogo de productos
+        // Catalogo de productos
         Route::get('/products', [ClientProductController::class, 'index'])->name('products.index');
 
         // Carrito de compras
         Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
         Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
         Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
         // finalizar compra
-        Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
         // pedidos del cliente listar y ver detalle de pedido
         Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        //Favoritos
+        Route::post('/products/{product}/favorite', [FavoriteProductController::class, 'toggle'])->name('products.favorite');
     });
 
 

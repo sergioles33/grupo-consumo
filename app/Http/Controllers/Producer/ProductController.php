@@ -8,6 +8,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -31,7 +32,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|numeric|min:0',
             'unit_type' => 'required|string|in:kg,unidad,docena,litro',
-            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max2048'
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048'
         ]);
 
         $imagePath = null;
@@ -39,7 +40,7 @@ class ProductController extends Controller
         // --- PROCESAR LA IMAGEN AL CREAR ---
         if ($request->hasFile('image')) {
             $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            $filename = Str::uuid() . '_' . $file->getClientOriginalName();
 
             // Movemos la imagen a public/images/productos/
             $file->move(public_path('images/productos'), $filename);
@@ -148,21 +149,31 @@ class ProductController extends Controller
     {
         $producerId = Auth::id();
 
-        // Seguridad: comprobar que el pedido contiene al menos un producto de este productor
+       // Obtener los IDs de productos de este productor dentro de este pedido
         
-        $hasProducerProducts = $order->products()
-            ->where('user_id', $producerId)
-            ->exists();
+        $producerProductIds = $order->products()
+            ->where('products.user_id', $producerId)
+            ->pluck('products.id');
 
-        if (!$hasProducerProducts) {
+        if ($producerProductIds->isEmpty()) {
             abort(403, 'No tienes permiso para modificar este pedido.');
         }
 
-        if ($order->status === 'pending') {
+        // Marcar como pagadas únicamente las líneas de este productor
+        $order->products()->updateExistingPivot($producerProductIds->all(), [
+            'is_paid' => true,
+        ]);
+
+        // Si ya no queda ningún producto sin pagar en el pedido, marcar el pedido completo como pagado
+        $hasUnpaidProducts = $order->products()
+            ->wherePivot('is_paid', false)
+            ->exists();
+
+        if (! $hasUnpaidProducts && $order->status !== 'paid') {
             $order->update(['status' => 'paid']);
         }
 
         return redirect()->route('producer.dashboard')
-            ->with('success', "Pedido #{$order->id} marcado como pagado.");
+            ->with('success', "Tu parte del Pedido #{$order->id} marcado como pagado.");
     }
 }

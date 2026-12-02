@@ -1,61 +1,80 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <div class="flex flex-col gap-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+            <!-- Espaciador izquierdo para equilibrar la columna derecha -->
+            <div class="hidden sm:block"></div>
+
+            <h2
+                class="min-w-0 text-center text-2xl font-bold leading-tight tracking-tight text-[#1B3B2B] dark:text-[#EBE5DC] sm:px-4 sm:text-3xl md:text-4xl">
                 {{ __('Editar Usuario: ') . $user->name }}
             </h2>
-            <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center px-4 py-2 bg-gray-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-500 transition">
-                ⬅️ Volver al Panel
-            </a>
+
+            <div class="flex shrink-0 justify-center sm:justify-end">
+                <a href="{{ route('admin.dashboard') }}"
+                    class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#1B3B2B] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#EBE5DC] shadow-sm transition hover:bg-[#10241A] dark:bg-[#EBE5DC] dark:text-[#10241A] dark:hover:bg-[#dcd4c8]">
+                    🔙 Volver al Panel
+                </a>
+            </div>
         </div>
     </x-slot>
 
-    <div class="py-12 bg-gray-100 dark:bg-gray-900 min-h-screen">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                
+    <div class="min-h-screen bg-[#EBE5DC] py-12 dark:bg-[#10241A]">
+        <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
+            <div class="overflow-hidden rounded-3xl border border-[#1B3B2B]/10 bg-[#f6f2ec] p-6 shadow-sm dark:border-[#EBE5DC]/10 dark:bg-[#1B3B2B] sm:p-8">
+
                 <!-- Errores de validación -->
                 @if ($errors->any())
-                    <div class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-md text-sm">
-                        <ul>
+                    <div class="mb-6 rounded-2xl border border-red-400/50 bg-red-100/90 p-4 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-950/60 dark:text-red-200">
+                        <ul class="space-y-1">
                             @foreach ($errors->all() as $error)
-                                <li>- {{ $error }}</li>
+                                <li>• {{ $error }}</li>
                             @endforeach
                         </ul>
                     </div>
                 @endif
 
-                <form action="{{ route('admin.users.update', $user->id) }}" method="POST" class="space-y-4">
+                <form action="{{ route('admin.users.update', $user->id) }}" method="POST" class="space-y-5">
                     @csrf
                     @method('PUT')
 
                     <!-- Nombre -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre Completo:</label>
-                        <input type="text" name="name" value="{{ old('name', $user->name) }}" required 
-                            class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <label for="name" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                            Nombre Completo:
+                        </label>
+                        <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required
+                            class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">
                     </div>
 
                     <!-- Correo Electrónico -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Correo Electrónico:</label>
-                        <input type="email" name="email" value="{{ old('email', $user->email) }}" required 
-                            class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <label for="email" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                            Correo Electrónico:
+                        </label>
+                        <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" required
+                            class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">
                     </div>
 
                     <!-- Teléfono para Bizum -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Teléfono (Bizum):</label>
-                        <input type="text" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="Ej: 600123456" 
-                            class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        <p class="text-xs text-gray-500 mt-1">Número de teléfono asociado a Bizum para recibir los pagos.</p>
+                        <label for="phone" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                            Teléfono (Bizum):
+                        </label>
+                        <input id="phone" type="text" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="Ej: 600123456"
+                            class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] placeholder-[#1B3B2B]/40 shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:placeholder-[#EBE5DC]/40 dark:focus:border-[#FF6B35]">
+                        <p class="mt-1.5 text-xs text-[#1B3B2B]/70 dark:text-[#EBE5DC]/70">
+                            Número de teléfono asociado a Bizum para recibir los pagos.
+                        </p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <!-- Rol -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rol del Usuario:</label>
-                            <select name="role" required class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <label for="role" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                                Rol del Usuario:
+                            </label>
+                            <select id="role" name="role" required
+                                class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:focus:border-[#FF6B35]">
                                 <option value="producer" {{ old('role', $user->role) == 'producer' ? 'selected' : '' }}>Productor</option>
                                 <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>Administrador</option>
                                 <option value="client" {{ old('role', $user->role) == 'client' ? 'selected' : '' }}>Cliente</option>
@@ -64,8 +83,11 @@
 
                         <!-- Estado -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Estado de la Cuenta:</label>
-                            <select name="status" required class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <label for="status" class="block text-sm font-semibold text-[#1B3B2B] dark:text-[#EBE5DC]">
+                                Estado de la Cuenta:
+                            </label>
+                            <select id="status" name="status" required
+                                class="mt-1.5 block w-full rounded-xl border border-[#1B3B2B]/20 bg-[#EBE5DC]/60 px-4 py-2.5 text-sm text-[#1B3B2B] shadow-sm outline-none transition focus:border-[#FF6B35] focus:ring-0 dark:border-[#EBE5DC]/20 dark:bg-[#10241A] dark:text-[#EBE5DC] dark:focus:border-[#FF6B35]">
                                 <option value="approved" {{ old('status', $user->status) == 'approved' ? 'selected' : '' }}>Aprobado</option>
                                 <option value="pending" {{ old('status', $user->status) == 'pending' ? 'selected' : '' }}>Pendiente</option>
                             </select>
@@ -73,11 +95,13 @@
                     </div>
 
                     <!-- Botones -->
-                    <div class="flex justify-end gap-2 pt-4">
-                        <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 bg-gray-600 text-white rounded-md text-xs font-semibold uppercase tracking-widest hover:bg-gray-500 transition">
+                    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-[#1B3B2B]/10 pt-6 dark:border-[#EBE5DC]/10">
+                        <a href="{{ route('admin.dashboard') }}"
+                            class="inline-flex items-center justify-center rounded-full border border-[#1B3B2B]/25 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1B3B2B] transition hover:bg-[#1B3B2B]/10 dark:border-[#EBE5DC]/25 dark:text-[#EBE5DC] dark:hover:bg-[#EBE5DC]/10">
                             Cancelar
                         </a>
-                        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md text-xs font-semibold uppercase tracking-widest hover:bg-indigo-500 transition">
+                        <button type="submit"
+                            class="inline-flex items-center justify-center rounded-full bg-[#FF6B35] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#e55a28]">
                             Guardar Cambios
                         </button>
                     </div>
