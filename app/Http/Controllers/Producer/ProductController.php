@@ -7,8 +7,7 @@ use App\Models\Product;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -39,14 +38,8 @@ class ProductController extends Controller
 
         // --- PROCESAR LA IMAGEN AL CREAR ---
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = Str::uuid() . '_' . $file->getClientOriginalName();
-
-            // Movemos la imagen a public/images/productos/
-            $file->move(public_path('images/productos'), $filename);
-
-            // Guardamos la ruta relativa
-            $imagePath = 'images/productos/' . $filename;
+            // Guarda en storage/app/public/products y devuelve "products/archivo.jpg"
+            $imagePath = $request->file('image')->store('products', 'public');
         }
 
         Product::create([
@@ -91,18 +84,13 @@ class ProductController extends Controller
 
         // --- PROCESAR LA IMAGEN AL ACTUALIZAR ---
         if ($request->hasFile('image')) {
-            // 1. Borrar la imagen anterior del disco si existe
-            if ($product->image && File::exists(public_path($product->image))) {
-                File::delete(public_path($product->image));
+            // 1. Borrar la imagen anterior del disco 'public' si existe
+            if ($product->image && Storage::disk('public')->exists($product->image)) {
+                Storage::disk('public')->delete($product->image);
             }
 
-            // 2. Subir la nueva imagen
-            $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('images/productos'), $filename);
-
-            // 3. Añadir la nueva ruta a los datos a actualizar
-            $data['image'] = 'images/productos/' . $filename;
+            // 2. Guardar la nueva imagen en storage/app/public/products
+            $data['image'] = $request->file('image')->store('products', 'public');
         }
 
         $product->update($data);
@@ -117,8 +105,8 @@ class ProductController extends Controller
         }
 
         // --- BORRAR LA IMAGEN FÍSICA AL ELIMINAR EL PRODUCTO ---
-        if ($product->image && File::exists(public_path($product->image))) {
-            File::delete(public_path($product->image));
+        if ($product->image && Storage::disk('public')->exists($product->image)) {
+            Storage::disk('public')->delete($product->image);
         }
 
         $product->delete();
@@ -149,8 +137,7 @@ class ProductController extends Controller
     {
         $producerId = Auth::id();
 
-       // Obtener los IDs de productos de este productor dentro de este pedido
-        
+        // Obtener los IDs de productos de este productor dentro de este pedido
         $producerProductIds = $order->products()
             ->where('products.user_id', $producerId)
             ->pluck('products.id');

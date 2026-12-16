@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 class AdminProductController extends Controller
 {
@@ -46,12 +46,9 @@ class AdminProductController extends Controller
 
         $imagePath = null;
 
-        // Gestión de la subida de la imagen a public/images/productos/
+        // Gestión de la subida de la imagen a storage/app/public/products/
         if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('images/productos'), $filename);
-            $imagePath = 'images/productos/' . $filename;
+            $imagePath = $request->file('image')->store('products', 'public');
         }
 
         Product::create([
@@ -101,16 +98,13 @@ class AdminProductController extends Controller
 
         $imagePath = $product->image;
 
-        // Si se sube una nueva imagen, borramos la antigua y guardamos la nueva
+        // Si se sube una nueva imagen, borramos la antigua del disco 'public' y guardamos la nueva
         if ($request->hasFile('image')) {
-            if ($product->image && file_exists(public_path($product->image))) {
-                File::delete(public_path($product->image));
+            if ($product->image && Storage::disk('public')->exists($product->image)) {
+                Storage::disk('public')->delete($product->image);
             }
 
-            $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('images/productos'), $filename);
-            $imagePath = 'images/productos/' . $filename;
+            $imagePath = $request->file('image')->store('products', 'public');
         }
 
         $product->update([
@@ -131,8 +125,8 @@ class AdminProductController extends Controller
      */
     public function destroy(Product $product)
     {
-        if ($product->image && file_exists(public_path($product->image))) {
-            File::delete(public_path($product->image));
+        if ($product->image && Storage::disk('public')->exists($product->image)) {
+            Storage::disk('public')->delete($product->image);
         }
 
         $product->delete();
