@@ -73,7 +73,7 @@ class DatabaseSeeder extends Seeder
         );
 
 
-        // ==========================================
+       // ==========================================
         // 6. PRODUCTOS ASOCIADOS A LOS PRODUCTORES
         // ==========================================
 
@@ -86,7 +86,7 @@ class DatabaseSeeder extends Seeder
                 'price' => 1.75,
                 'stock' => 100,
                 'unit_type' => 'kg',
-                'image' => 'images/productos/naranjas.jpg',
+                'image' => 'products/naranjas.jpg',
             ]
         );
 
@@ -98,7 +98,7 @@ class DatabaseSeeder extends Seeder
                 'price' => 2.50,
                 'stock' => 50,
                 'unit_type' => 'kg',
-                'image' => 'images/productos/pepinoEspañol.jpg',
+                'image' => 'products/pepinoEspañol.jpg',
             ]
         );
 
@@ -110,7 +110,7 @@ class DatabaseSeeder extends Seeder
                 'price' => 2.50,
                 'stock' => 50,
                 'unit_type' => 'kg',
-                'image' => 'images/productos/tomatePera.jpg',
+                'image' => 'products/tomatePera.jpg',
             ]
         );
 
@@ -122,7 +122,7 @@ class DatabaseSeeder extends Seeder
                 'price' => 4.00,
                 'stock' => 20,
                 'unit_type' => 'kg',
-                'image' => 'images/productos/pimientoVerdeIta.png',
+                'image' => 'products/pimientoVerdeIta.png',
             ]
         );
 
@@ -136,7 +136,7 @@ class DatabaseSeeder extends Seeder
                 'price' => 4.30,
                 'stock' => 100,
                 'unit_type' => 'kg',
-                'image' => 'images/productos/panSemiTrigo.jpg',
+                'image' => 'products/panSemiTrigo.jpg',
             ]
         );
 
@@ -148,7 +148,7 @@ class DatabaseSeeder extends Seeder
                 'price' => 5.00,
                 'stock' => 100,
                 'unit_type' => 'kg',
-                'image' => 'images/productos/panSemiEspelta.jpg',
+                'image' => 'products/panSemiEspelta.jpg',
             ]
         );
     }

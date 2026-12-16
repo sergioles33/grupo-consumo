@@ -193,12 +193,12 @@
                         <div>
                             {{-- Imagen del producto (con fallback a una por defecto si no tiene imagen subida) --}}
 
-                            {{-- <img src="{{ $product->image ? asset('storage/' . $product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=600' }}" 
+                            <img src="{{ $product->image ? asset('storage/' . $product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=600' }}" 
                              alt="{{ $product->name }}" 
-                             class="w-full h-64 object-cover rounded"> este sustituye si las fotos de los productos estanen storage --}}
+                             class="w-full h-64 object-cover rounded transition duration-300 hover:scale-105"> 
 
-                            <img src="{{ $product->image ? asset($product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=600' }}"
-                                alt="{{ $product->name }}" class="w-full h-64 object-cover rounded">
+                            {{-- <img src="{{ $product->image ? asset($product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=600' }}"
+                                alt="{{ $product->name }}" class="w-full h-64 object-cover rounded"> --}}
 
                             <div class="flex justify-between items-center mt-3">
                                 <h3 class="font-bold text-gray-900">{{ $product->name }}</h3>

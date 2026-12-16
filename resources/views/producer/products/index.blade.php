@@ -65,7 +65,7 @@
                                     <tr class="transition hover:bg-[#EAE2D3]/70 dark:hover:bg-[#0E2017]/60">
                                         <td class="whitespace-nowrap px-4 py-3.5">
                                             @if ($product->image)
-                                                <img src="{{ asset($product->image) }}" alt="{{ $product->name }}"
+                                                <img src="{{ asset('storage/'. $product->image) }}" alt="{{ $product->name }}"
                                                     class="h-12 w-12 rounded-xl border border-[#10241A]/20 object-cover dark:border-[#EBE5DC]/15">
                                             @else
                                                 <span

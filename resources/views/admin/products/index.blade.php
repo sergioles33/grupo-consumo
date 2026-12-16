@@ -58,7 +58,7 @@
                             @forelse($products as $product)
                                 <tr class="transition hover:bg-[#EBE5DC]/60 dark:hover:bg-[#10241A]/50">
                                     <td class="whitespace-nowrap px-4 py-3">
-                                        <img src="{{ $product->image ? asset($product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=200' }}"
+                                        <img src="{{ $product->image ? asset('storage/'. $product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=200' }}"
                                             alt="{{ $product->name }}"
                                             class="h-12 w-12 rounded-xl object-cover">
                                     </td>
@@ -69,7 +69,7 @@
                                         {{ $product->producer->name ?? 'Sin productor' }}
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-sm font-bold text-[#FF6B35]">
-                                        ${{ number_format($product->price, 2) }}
+                                        {{ number_format($product->price, 2) }}
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-sm text-[#1B3B2B]/80 dark:text-[#EBE5DC]/80">
                                         {{ $product->stock }} {{ $product->unit_type }}

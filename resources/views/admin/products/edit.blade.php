@@ -95,7 +95,7 @@
                             </span>
                             @if($product->image)
                                 <div class="mt-2 inline-block">
-                                    <img src="{{ asset($product->image) }}" alt="{{ $product->name }}"
+                                    <img src="{{ asset('storage/'. $product->image) }}" alt="{{ $product->name }}"
                                         class="h-24 w-24 rounded-2xl border border-[#1B3B2B]/15 object-cover shadow-sm dark:border-[#EBE5DC]/15">
                                 </div>
                             @else

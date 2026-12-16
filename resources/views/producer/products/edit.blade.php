@@ -101,7 +101,7 @@
                         </label>
                         @if ($product->image)
                             <div class="mt-2 mb-3 flex items-center gap-3">
-                                <img src="{{ asset($product->image) }}" alt="{{ $product->name }}"
+                                <img src="{{ asset('storage/'. $product->image) }}" alt="{{ $product->name }}"
                                     class="h-14 w-14 rounded-xl border border-[#10241A]/20 object-cover dark:border-[#EBE5DC]/15">
                                 <span class="text-xs font-medium text-[#1B3B2B]/80 dark:text-[#EBE5DC]/75">
                                     Imagen actual del producto

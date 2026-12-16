@@ -16,18 +16,18 @@
     </x-slot>
 
     <div class="min-h-screen bg-[#DFD6C7] py-12 dark:bg-[#0B1912]">
-        //script alpine para que la pantalla no cambie de posicion al pulsar un favorito
+        <!-- script alpine para que la pantalla no cambie de posicion al pulsar un favorito -->
         <div x-data="{
-                init() {
-                    const y = sessionStorage.getItem('favScroll');
-                    if (y) {
-                        window.scrollTo(0, Number(y));
-                        sessionStorage.removeItem('favScroll');
-                            }
-                        }
-                    }" class="min-h-screen bg-[#DFD6C7] py-12 dark:bg-[#0B1912]">
+            init() {
+                const y = sessionStorage.getItem('favScroll');
+                if (y) {
+                    window.scrollTo(0, Number(y));
+                    sessionStorage.removeItem('favScroll');
+                }
+            }
+        }" class="min-h-screen bg-[#DFD6C7] py-12 dark:bg-[#0B1912]">
 
-                    
+
             <div class="mx-auto max-w-7xl space-y-8 sm:px-6 lg:px-8">
 
                 <!-- Barra de Búsqueda y Filtros -->
@@ -86,7 +86,7 @@
                             <div>
                                 <!-- CONTENEDOR DE LA IMAGEN -->
                                 <div class="overflow-hidden border-b border-[#10241A]/15 dark:border-[#EBE5DC]/10">
-                                    <img src="{{ $product->image ? asset($product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=600' }}"
+                                    <img src="{{ $product->image ? asset('storage/' . $product->image) : 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&q=80&w=600' }}"
                                         alt="{{ $product->name }}"
                                         class="h-48 w-full object-cover transition duration-300 hover:scale-105">
                                 </div>
