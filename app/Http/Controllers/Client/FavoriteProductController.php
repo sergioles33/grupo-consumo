@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\models\product;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 
 
